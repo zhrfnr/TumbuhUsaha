@@ -1,0 +1,139 @@
+{
+  "name": "TumbuhUsaha - Ringkasan Berkala",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ebab1d67-d4ed-4785-82f1-a27b355a7146",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Mengambil evaluasi paling baru dari setiap pengguna.\n-- Kemudian meringkas jumlah pengguna dan skor per status.\nSELECT\n    a.status,\n    COUNT(*) AS jumlah_pengguna,\n    ROUND(AVG(a.total_score), 2) AS rata_rata_skor\nFROM asesmen AS a\nINNER JOIN (\n    SELECT\n        id_user,\n        MAX(id_asesmen) AS id_terbaru\n    FROM asesmen\n    GROUP BY id_user\n) AS terbaru\n    ON a.id_asesmen = terbaru.id_terbaru\nGROUP BY a.status\nHAVING COUNT(*) > 0\nORDER BY rata_rata_skor ASC;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c55498fa-765d-4144-a661-e94ad35e69f7",
+      "name": "Execute a SQL query"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c5e79386-3ff8-4762-a18e-f47fdb2da73a",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "Perlu Perhatian",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "6f6936a1-7f7b-4cb2-9827-06186c280b66",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=📊 Ringkasan TumbuhUsaha  Status: {{ $json.status }} Jumlah pengguna: {{ $json.jumlah_pengguna }} Rata-rata skor: {{ $json.rata_rata_skor }}/100  Ringkasan berdasarkan asesmen terbaru setiap pengguna.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "8dd1802e-832d-44db-ba52-322b0b3203b6",
+      "name": "Send a text message",
+      "webhookId": "2bb4c5c3-0bf8-4d7e-a904-a54c34dc256e"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Jakarta",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "00f96900-4dc4-4393-abeb-1861083c7885",
+  "nodeGroups": [],
+  "id": "yY2B5RDLgErjLWhh",
+  "tags": []
+}

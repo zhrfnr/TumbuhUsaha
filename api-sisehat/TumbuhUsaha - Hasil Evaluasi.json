@@ -1,0 +1,59 @@
+{
+  "name": "TumbuhUsaha - Hasil Evaluasi",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sisehat-asesmen",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "05ef68da-ba65-4cb4-9757-5f5462783e84",
+      "name": "Webhook",
+      "webhookId": "c73a3d25-6663-45a8-bcbb-a578d247b59b"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"id_asesmen\": \"{{ $json.body.id_asesmen }}\",\n  \"posisi\": \"{{ $json.body.role }}\",\n  \"skor\": \"{{ $json.body.total_score }}\",\n  \"status\": \"{{ $json.body.health_status }}\",\n  \"waktu\": \"{{ $json.body.saved_at }}\",\n  \"ringkasan\": \"Hasil asesmen SiSehat: skor {{ $json.body.total_score }}/100, kategori {{ $json.body.health_status }}.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "47311f02-f1c2-43d0-8057-a07df9a5a258",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fdbb6dc4-b9b8-4ad0-b69f-9e5805850903",
+  "nodeGroups": [],
+  "id": "MjNHuZx2wTLNg6wy",
+  "tags": []
+}
